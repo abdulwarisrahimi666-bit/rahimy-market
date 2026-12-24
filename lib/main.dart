@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 void main() {
   runApp(const RahimyMarket());
@@ -11,15 +12,16 @@ class RahimyMarket extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Rahimy Market',
+      title: 'رحيمي انلاين مارکيټينګ',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.teal,
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
         useMaterial3: true,
         fontFamily: 'Roboto',
       ),
-      home: const HomePage(),
+      home: const Directionality(
+        textDirection: TextDirection.rtl,
+        child: HomePage(),
+      ),
     );
   }
 }
@@ -30,7 +32,7 @@ class Product {
   final String category;
   final int price;
   final String description;
-  final IconData icon;
+  final String imagePath;
 
   const Product({
     required this.id,
@@ -38,58 +40,58 @@ class Product {
     required this.category,
     required this.price,
     required this.description,
-    required this.icon,
+    required this.imagePath,
   });
 }
 
 const List<Product> products = [
   Product(
     id: 1,
-    name: 'موبایل ټیلیفون',
+    name: 'سامسونګ سمارټ فون',
     category: 'موبایل',
     price: 12000,
-    description: 'د ورځني استعمال لپاره مناسب موبایل.',
-    icon: Icons.phone_android,
+    description: 'د ورځني استعمال لپاره مناسب او ګړندی سمارټ موبایل.',
+    imagePath: 'assets/images/p1.jpg',
   ),
   Product(
     id: 2,
-    name: 'لپټاپ کمپیوټر',
+    name: 'ډیل لپټاپ کمپیوټر',
     category: 'کمپیوټر',
     price: 35000,
-    description: 'د زده کړې او دفتر لپاره کمپیوټر.',
-    icon: Icons.laptop,
+    description: 'د زده کړې، دفتر او سوداګرۍ لپاره پیاوړی لپټاپ.',
+    imagePath: 'assets/images/p2.jpg',
   ),
   Product(
     id: 3,
-    name: 'لاس ساعت',
+    name: 'کلاسیک لاس ساعت',
     category: 'ساعتونه',
     price: 550,
-    description: 'ښکلی او مناسب لاس ساعت.',
-    icon: Icons.watch,
+    description: 'ښکلی، مقاوم او مناسب لاس ساعت.',
+    imagePath: 'assets/images/p3.jpg',
   ),
   Product(
     id: 4,
-    name: 'هیډفون',
+    name: 'بې‌سیم هیډفون',
     category: 'الکترونیک',
     price: 1200,
-    description: 'د موسیقۍ او زنګونو لپاره هیډفون.',
-    icon: Icons.headphones,
+    description: 'د لوړ کیفیت غږ او اوږدې بېټرۍ لرونکی هیډفون.',
+    imagePath: 'assets/images/p4.jpg',
   ),
   Product(
     id: 5,
-    name: 'کمپیوټر ماوس',
+    name: 'بې‌سیم کمپیوټر ماوس',
     category: 'کمپیوټر',
     price: 450,
-    description: 'د کمپیوټر لپاره مناسب ماوس.',
-    icon: Icons.mouse,
+    description: 'د کمپیوټر او لپټاپ لپاره اسانه او نرم ماوس.',
+    imagePath: 'assets/images/p5.jpg',
   ),
   Product(
     id: 6,
-    name: 'موبایل چارجر',
+    name: 'تیز چارجر (Fast Charger)',
     category: 'موبایل',
     price: 350,
-    description: 'د موبایل لپاره چارجر.',
-    icon: Icons.battery_charging_full,
+    description: 'د موبایل د چټک چارجولو لپاره اصلي چارجر.',
+    imagePath: 'assets/images/p6.jpg',
   ),
 ];
 
@@ -104,7 +106,6 @@ class _HomePageState extends State<HomePage> {
   int selectedIndex = 0;
   String selectedCategory = 'ټول';
   String searchText = '';
-
   final Map<int, int> cart = {};
 
   final List<String> categories = [
@@ -115,52 +116,42 @@ class _HomePageState extends State<HomePage> {
     'الکترونیک',
   ];
 
-  int get cartCount {
-    return cart.values.fold(0, (sum, quantity) => sum + quantity);
-  }
+  int get cartCount => cart.values.fold(0, (sum, q) => sum + q);
 
   int get cartTotal {
     int total = 0;
-    cart.forEach((id, quantity) {
-      final product = products.firstWhere((p) => p.id == id);
-      total += product.price * quantity;
+    cart.forEach((id, q) {
+      final p = products.firstWhere((item) => item.id == id);
+      total += p.price * q;
     });
     return total;
   }
 
   List<Product> get filteredProducts {
-    return products.where((product) {
-      final categoryMatch = selectedCategory == 'ټول' ||
-          product.category == selectedCategory;
-
-      final searchMatch = product.name
-          .toLowerCase()
-          .contains(searchText.toLowerCase());
-
-      return categoryMatch && searchMatch;
+    return products.where((p) {
+      final catOk = selectedCategory == 'ټول' || p.category == selectedCategory;
+      final searchOk = p.name.toLowerCase().contains(searchText.toLowerCase());
+      return catOk && searchOk;
     }).toList();
   }
 
-  void addToCart(Product product) {
-    setState(() {
-      cart[product.id] = (cart[product.id] ?? 0) + 1;
-    });
-
+  void addToCart(Product p) {
+    setState(() => cart[p.id] = (cart[p.id] ?? 0) + 1);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('${product.name} ټوکرۍ ته اضافه شو'),
+        content: Text('${p.name} ټوکرۍ ته اضافه شو'),
         duration: const Duration(seconds: 1),
       ),
     );
   }
 
-  void openProduct(Product product) {
+  void openProduct(Product p) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => ProductPage(
-          product: product,
-          onAdd: () => addToCart(product),
+        builder: (_) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: ProductPage(product: p, onAdd: () => addToCart(p)),
         ),
       ),
     );
@@ -170,33 +161,36 @@ class _HomePageState extends State<HomePage> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => CartPage(
-          cart: cart,
-          onUpdate: (id, quantity) {
-            setState(() {
-              if (quantity <= 0) {
-                cart.remove(id);
-              } else {
-                cart[id] = quantity;
-              }
-            });
-          },
-          onCheckout: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => CheckoutPage(
-                  total: cartTotal,
-                  itemCount: cartCount,
-                  onComplete: () {
-                    setState(() {
-                      cart.clear();
-                    });
-                  },
+        builder: (_) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: CartPage(
+            cart: cart,
+            onUpdate: (id, q) {
+              setState(() {
+                if (q <= 0) {
+                  cart.remove(id);
+                } else {
+                  cart[id] = q;
+                }
+              });
+            },
+            onCheckout: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: CheckoutPage(
+                      cart: cart,
+                      total: cartTotal,
+                      itemCount: cartCount,
+                      onComplete: () => setState(() => cart.clear()),
+                    ),
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -207,7 +201,7 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Rahimy Market',
+          'رحيمي انلاين مارکيټينګ',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
@@ -229,11 +223,7 @@ class _HomePageState extends State<HomePage> {
               : buildAbout(),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() {
-            selectedIndex = index;
-          });
-        },
+        onDestinationSelected: (i) => setState(() => selectedIndex = i),
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
@@ -266,11 +256,7 @@ class _HomePageState extends State<HomePage> {
                 borderRadius: BorderRadius.circular(14),
               ),
             ),
-            onChanged: (value) {
-              setState(() {
-                searchText = value;
-              });
-            },
+            onChanged: (v) => setState(() => searchText = v),
           ),
         ),
         SizedBox(
@@ -279,18 +265,13 @@ class _HomePageState extends State<HomePage> {
             scrollDirection: Axis.horizontal,
             itemCount: categories.length,
             itemBuilder: (context, index) {
-              final category = categories[index];
-
+              final cat = categories[index];
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 5),
                 child: ChoiceChip(
-                  label: Text(category),
-                  selected: selectedCategory == category,
-                  onSelected: (_) {
-                    setState(() {
-                      selectedCategory = category;
-                    });
-                  },
+                  label: Text(cat),
+                  selected: selectedCategory == cat,
+                  onSelected: (_) => setState(() => selectedCategory = cat),
                 ),
               );
             },
@@ -302,10 +283,7 @@ class _HomePageState extends State<HomePage> {
             alignment: Alignment.centerRight,
             child: Text(
               'زموږ محصولات',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
           ),
         ),
@@ -323,12 +301,11 @@ class _HomePageState extends State<HomePage> {
                   ),
                   itemCount: filteredProducts.length,
                   itemBuilder: (context, index) {
-                    final product = filteredProducts[index];
-
+                    final p = filteredProducts[index];
                     return ProductCard(
-                      product: product,
-                      onTap: () => openProduct(product),
-                      onAdd: () => addToCart(product),
+                      product: p,
+                      onTap: () => openProduct(p),
+                      onAdd: () => addToCart(p),
                     );
                   },
                 ),
@@ -340,15 +317,15 @@ class _HomePageState extends State<HomePage> {
   Widget buildCategories() {
     return ListView(
       padding: const EdgeInsets.all(15),
-      children: categories.skip(1).map((category) {
+      children: categories.skip(1).map((cat) {
         return Card(
           child: ListTile(
-            leading: const Icon(Icons.category),
-            title: Text(category),
+            leading: const Icon(Icons.category, color: Colors.teal),
+            title: Text(cat),
             trailing: const Icon(Icons.arrow_forward_ios, size: 16),
             onTap: () {
               setState(() {
-                selectedCategory = category;
+                selectedCategory = cat;
                 selectedIndex = 0;
               });
             },
@@ -359,29 +336,58 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget buildAbout() {
-    return const Center(
-      child: Padding(
-        padding: EdgeInsets.all(25),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.storefront, size: 75, color: Colors.teal),
-            SizedBox(height: 15),
-            Text(
-              'Rahimy Market',
-              style: TextStyle(
-                fontSize: 25,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(height: 12),
-            Text(
-              'رحیمي مارکیټ د انلاین پېرودلو لپاره یو ازمایښتي اپلیکیشن دی.',
-              textAlign: TextAlign.center,
-            ),
-          ],
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        const Icon(Icons.storefront, size: 80, color: Colors.teal),
+        const SizedBox(height: 12),
+        const Text(
+          'رحيمي انلاين مارکيټينګ',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
         ),
-      ),
+        const SizedBox(height: 8),
+        const Text(
+          'د باور وړ انلاین پېرودلو مرکز. خپل د خوښې محصولات وټاکئ او مستقیم یې د واټساپ له لارې فرمایش ورکړئ.',
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 20),
+        Card(
+          child: Column(
+            children: [
+              const ListTile(
+                leading: Icon(Icons.person, color: Colors.teal),
+                title: Text('مسؤل / مالک'),
+                subtitle: Text('Abdul Waris Rahimy'),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.phone, color: Colors.teal),
+                title: const Text('د اړیکې او واټساپ شمېره'),
+                subtitle: const Text('0707065851'),
+                onTap: () async {
+                  final uri = Uri.parse('tel:+93707065851');
+                  if (await canLaunchUrl(uri)) {
+                    await launchUrl(uri);
+                  }
+                },
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.email, color: Colors.teal),
+                title: const Text('برېښنالیک (Email)'),
+                subtitle: const Text('abdulwarisrahimi666@gmail.com'),
+                onTap: () async {
+                  final uri = Uri.parse('mailto:abdulwarisrahimi666@gmail.com');
+                  if (await canLaunchUrl(uri)) {
+                    await launchUrl(uri);
+                  }
+                },
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -409,11 +415,12 @@ class ProductCard extends StatelessWidget {
           children: [
             Expanded(
               child: Container(
-                color: Colors.teal.withValues(alpha: 0.08),
-                child: Icon(
-                  product.icon,
-                  size: 65,
-                  color: Colors.teal,
+                color: Colors.white,
+                child: Image.asset(
+                  product.imagePath,
+                  fit: BoxFit.contain,
+                  errorBuilder: (c, e, s) =>
+                      const Icon(Icons.image, size: 60, color: Colors.teal),
                 ),
               ),
             ),
@@ -426,12 +433,16 @@ class ProductCard extends StatelessWidget {
                     product.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${product.price} AFN',
                     style: const TextStyle(
+                      color: Colors.teal,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 5),
-                  Text('${product.price} AFN'),
                   const SizedBox(height: 5),
                   SizedBox(
                     width: double.infinity,
@@ -471,28 +482,27 @@ class ProductPage extends StatelessWidget {
           children: [
             Expanded(
               child: Container(
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.teal.withValues(alpha: 0.08),
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(18),
                 ),
-                child: Icon(
-                  product.icon,
-                  size: 120,
-                  color: Colors.teal,
+                child: Image.asset(
+                  product.imagePath,
+                  fit: BoxFit.contain,
+                  errorBuilder: (c, e, s) =>
+                      const Icon(Icons.image, size: 100, color: Colors.teal),
                 ),
               ),
             ),
             const SizedBox(height: 20),
             Text(
               product.name,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             Text('کټګوري: ${product.category}'),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             Text(
               '${product.price} AFN',
               style: const TextStyle(
@@ -501,7 +511,7 @@ class ProductPage extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 15),
+            const SizedBox(height: 12),
             Text(product.description),
             const SizedBox(height: 20),
             FilledButton.icon(
@@ -534,10 +544,9 @@ class CartPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     int total = 0;
-
     for (final entry in cart.entries) {
-      final product = products.firstWhere((p) => p.id == entry.key);
-      total += product.price * entry.value;
+      final p = products.firstWhere((item) => item.id == entry.key);
+      total += p.price * entry.value;
     }
 
     return Scaffold(
@@ -549,35 +558,31 @@ class CartPage extends StatelessWidget {
                 Expanded(
                   child: ListView(
                     children: cart.entries.map((entry) {
-                      final product =
-                          products.firstWhere((p) => p.id == entry.key);
-
+                      final p =
+                          products.firstWhere((item) => item.id == entry.key);
                       return Card(
                         margin: const EdgeInsets.all(8),
                         child: ListTile(
-                          leading: Icon(
-                            product.icon,
-                            color: Colors.teal,
-                            size: 35,
+                          leading: Image.asset(
+                            p.imagePath,
+                            width: 45,
+                            height: 45,
+                            fit: BoxFit.contain,
                           ),
-                          title: Text(product.name),
-                          subtitle: Text(
-                            '${product.price} AFN × ${entry.value}',
-                          ),
+                          title: Text(p.name),
+                          subtitle: Text('${p.price} AFN × ${entry.value}'),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               IconButton(
-                                onPressed: () {
-                                  onUpdate(entry.key, entry.value - 1);
-                                },
+                                onPressed: () =>
+                                    onUpdate(entry.key, entry.value - 1),
                                 icon: const Icon(Icons.remove_circle_outline),
                               ),
                               Text('${entry.value}'),
                               IconButton(
-                                onPressed: () {
-                                  onUpdate(entry.key, entry.value + 1);
-                                },
+                                onPressed: () =>
+                                    onUpdate(entry.key, entry.value + 1),
                                 icon: const Icon(Icons.add_circle_outline),
                               ),
                             ],
@@ -616,12 +621,14 @@ class CartPage extends StatelessWidget {
 }
 
 class CheckoutPage extends StatefulWidget {
+  final Map<int, int> cart;
   final int total;
   final int itemCount;
   final VoidCallback onComplete;
 
   const CheckoutPage({
     super.key,
+    required this.cart,
     required this.total,
     required this.itemCount,
     required this.onComplete,
@@ -644,39 +651,49 @@ class _CheckoutPageState extends State<CheckoutPage> {
     super.dispose();
   }
 
-  void submitOrder() {
+  Future<void> sendWhatsAppOrder() async {
     if (nameController.text.trim().isEmpty ||
         phoneController.text.trim().isEmpty ||
         addressController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('مهرباني وکړئ ټول معلومات ولیکئ'),
-        ),
+        const SnackBar(content: Text('مهرباني وکړئ ټول معلومات ولیکئ')),
       );
       return;
     }
 
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('ازمایښتي فرمایش ثبت شو'),
-          content: const Text(
-            'دا یوازې د نمونې ثبت دی. پیسې نه دي اخیستل شوي او فرمایش سرور ته نه دی لېږل شوی.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop();
-                Navigator.of(context).pop();
-                widget.onComplete();
-              },
-              child: const Text('سمه ده'),
-            ),
-          ],
+    final buffer = StringBuffer();
+    buffer.writeln('*نوی فرمایش - رحيمي انلاين مارکيټينګ*');
+    buffer.writeln('👤 نوم: ${nameController.text.trim()}');
+    buffer.writeln('📞 شمېره: ${phoneController.text.trim()}');
+    buffer.writeln('📍 پته: ${addressController.text.trim()}');
+    buffer.writeln('-------------------------');
+    buffer.writeln('*غوښتل شوي محصولات:*');
+
+    widget.cart.forEach((id, qty) {
+      final p = products.firstWhere((item) => item.id == id);
+      buffer.writeln('- ${p.name} ($qty × ${p.price} AFN)');
+    });
+
+    buffer.writeln('-------------------------');
+    buffer.writeln('💰 *ټوله بیه: ${widget.total} AFN*');
+
+    final msg = Uri.encodeComponent(buffer.toString());
+    final url = Uri.parse('https://wa.me/93707065851?text=$msg');
+
+    if (await canLaunchUrl(url)) {
+      await launchUrl(url, mode: LaunchMode.externalApplication);
+      if (mounted) {
+        Navigator.of(context).pop();
+        Navigator.of(context).pop();
+        widget.onComplete();
+      }
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('واټساپ خلاص نشو')),
         );
-      },
-    );
+      }
+    }
   }
 
   @override
@@ -734,9 +751,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
             ),
           ),
           const SizedBox(height: 20),
-          FilledButton(
-            onPressed: submitOrder,
-            child: const Text('فرمایش تاییدول'),
+          FilledButton.icon(
+            onPressed: sendWhatsAppOrder,
+            icon: const Icon(Icons.send),
+            label: const Text('د واټساپ له لارې فرمایش لېږل'),
           ),
         ],
       ),
