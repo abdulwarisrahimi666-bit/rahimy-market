@@ -59,7 +59,7 @@ const List<Product> products = [
     category: 'کمپیوټر',
     price: 35000,
     description: 'د زده کړې، دفتر او سوداګرۍ لپاره پیاوړی لپټاپ.',
-    imagePath: 'assets/images/p2.jpg',
+    imagePath: 'assets/images/p3.jpg',
   ),
   Product(
     id: 3,
@@ -67,7 +67,7 @@ const List<Product> products = [
     category: 'ساعتونه',
     price: 550,
     description: 'ښکلی، مقاوم او مناسب لاس ساعت.',
-    imagePath: 'assets/images/p3.jpg',
+    imagePath: 'assets/images/p5.jpg',
   ),
   Product(
     id: 4,
@@ -75,7 +75,7 @@ const List<Product> products = [
     category: 'الکترونیک',
     price: 1200,
     description: 'د لوړ کیفیت غږ او اوږدې بېټرۍ لرونکی هیډفون.',
-    imagePath: 'assets/images/p4.jpg',
+    imagePath: 'assets/images/p6.jpg',
   ),
   Product(
     id: 5,
@@ -83,7 +83,7 @@ const List<Product> products = [
     category: 'کمپیوټر',
     price: 450,
     description: 'د کمپیوټر او لپټاپ لپاره اسانه او نرم ماوس.',
-    imagePath: 'assets/images/p5.jpg',
+    imagePath: 'assets/images/p4.jpg',
   ),
   Product(
     id: 6,
@@ -91,7 +91,7 @@ const List<Product> products = [
     category: 'موبایل',
     price: 350,
     description: 'د موبایل د چټک چارجولو لپاره اصلي چارجر.',
-    imagePath: 'assets/images/p6.jpg',
+    imagePath: 'assets/images/p2.jpg',
   ),
 ];
 
