@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 void main() {
@@ -40,6 +41,7 @@ class Product {
   final String badge;
   final String description;
   final String imagePath;
+  final Map<String, String> specs;
 
   const Product({
     required this.id,
@@ -49,6 +51,7 @@ class Product {
     required this.badge,
     required this.description,
     required this.imagePath,
+    required this.specs,
   });
 }
 
@@ -59,26 +62,55 @@ const List<Product> products = [
     category: 'Mobiles',
     price: 12000,
     badge: 'Best Seller',
-    description: 'Fast and reliable smartphone with 128GB storage and bright display for everyday use.',
+    description:
+        'Fast and reliable smartphone with a vibrant Super AMOLED display and all-day battery life.',
     imagePath: 'assets/images/p1.jpg',
+    specs: {
+      'Brand': 'Samsung',
+      'Model / Version': 'Galaxy A15 (Android 14)',
+      'Screen Size': '6.5-inch Super AMOLED (90Hz)',
+      'RAM': '6 GB',
+      'Storage (ROM)': '128 GB',
+      'Processor': 'MediaTek Helio G99',
+      'Camera & Battery': '50MP Triple Camera | 5000mAh',
+    },
   ),
   Product(
     id: 2,
-    name: 'Dell Latitude Laptop',
+    name: 'Dell Latitude 5490 Laptop',
     category: 'Computers',
     price: 35000,
     badge: 'Top Rated',
-    description: 'High-performance business and study laptop with Intel Core processor and SSD.',
+    description:
+        'Durable business and study laptop engineered for speed, multitasking, and everyday productivity.',
     imagePath: 'assets/images/p3.jpg',
+    specs: {
+      'Brand': 'Dell',
+      'Model / Version': 'Latitude 5490 (Windows 11 Pro)',
+      'Screen Size': '14.0-inch Full HD Anti-Glare',
+      'RAM': '8 GB DDR4',
+      'Storage (ROM)': '256 GB NVMe SSD',
+      'Processor': 'Intel Core i5 (8th Gen)',
+      'Ports & Connectivity': 'USB-C, HDMI, Wi-Fi, Bluetooth',
+    },
   ),
   Product(
     id: 3,
-    name: 'Casio Classic Watch',
+    name: 'Casio Vintage Digital Watch',
     category: 'Watches',
     price: 550,
     badge: 'Popular',
-    description: 'Durable stainless steel digital wristwatch with water resistance and LED light.',
+    description:
+        'Classic stainless steel wristwatch with LED backlight, daily alarm, and water resistance.',
     imagePath: 'assets/images/p5.jpg',
+    specs: {
+      'Brand': 'Casio',
+      'Model / Version': 'A158WA-1 Classic Series',
+      'Display': 'Digital LCD with LED Backlight',
+      'Band Material': 'Stainless Steel',
+      'Water Resistance': 'Splash & Rain Resistant',
+      'Battery Life': 'Up to 7 Years (CR2016)',
+    },
   ),
   Product(
     id: 4,
@@ -86,8 +118,17 @@ const List<Product> products = [
     category: 'Electronics',
     price: 1200,
     badge: 'New Arrival',
-    description: 'Deep bass stereo sound wireless headphones with long-lasting battery life.',
+    description:
+        'Deep bass stereo sound wireless headphones with soft ear cushions and built-in microphone.',
     imagePath: 'assets/images/p6.jpg',
+    specs: {
+      'Brand': 'P9 Studio Wireless',
+      'Model / Version': 'Bluetooth 5.3 Edition',
+      'Driver Size': '40mm Dynamic Stereo Drivers',
+      'Battery Life': 'Up to 18 Hours Playtime',
+      'Charging Port': 'USB Type-C Fast Charge',
+      'Features': 'Built-in Mic & Foldable Design',
+    },
   ),
   Product(
     id: 5,
@@ -95,17 +136,33 @@ const List<Product> products = [
     category: 'Computers',
     price: 450,
     badge: 'Value Deal',
-    description: 'Ergonomic, smooth-tracking wireless mouse compatible with all laptops and PCs.',
+    description:
+        'Ergonomic, silent-click wireless mouse compatible with Windows, macOS, and laptops.',
     imagePath: 'assets/images/p4.jpg',
+    specs: {
+      'Brand': 'LogiTech Style Wireless',
+      'Model / Version': '2.4GHz Nano Receiver',
+      'Sensor Resolution': '1600 DPI Optical Sensor',
+      'Compatibility': 'Windows, macOS, Linux',
+      'Range': 'Up to 10 Meters Wireless',
+    },
   ),
   Product(
     id: 6,
-    name: '25W Fast Wall Charger',
+    name: '25W Super Fast Wall Charger',
     category: 'Mobiles',
     price: 350,
     badge: 'Essential',
-    description: 'High-speed safe charging adapter with USB cable for Android and iOS devices.',
+    description:
+        'High-speed safe charging adapter with overheat protection for Samsung, iPhone, and Android.',
     imagePath: 'assets/images/p2.jpg',
+    specs: {
+      'Brand': 'PD Super Fast Charger',
+      'Model / Version': '25W USB-C Power Delivery',
+      'Input / Output': '100-240V | 25W Max Output',
+      'Cable Included': '1 Meter Type-C Cable',
+      'Safety': 'Over-Voltage & Short-Circuit Protection',
+    },
   ),
 ];
 
@@ -261,11 +318,16 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(width: 6),
         ],
       ),
-      body: selectedIndex == 0
-          ? buildHome()
-          : selectedIndex == 1
-              ? buildCategories()
-              : buildAbout(),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1100),
+          child: selectedIndex == 0
+              ? buildHome()
+              : selectedIndex == 1
+                  ? buildCategories()
+                  : buildAbout(),
+        ),
+      ),
       bottomNavigationBar: NavigationBar(
         backgroundColor: Colors.white,
         indicatorColor: kOrange.withValues(alpha: 0.18),
@@ -297,6 +359,13 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget buildHome() {
+    final width = MediaQuery.of(context).size.width;
+    final crossAxisCount = width > 900
+        ? 4
+        : width > 600
+            ? 3
+            : 2;
+
     return Column(
       children: [
         Container(
@@ -305,7 +374,7 @@ class _HomePageState extends State<HomePage> {
           child: TextField(
             style: const TextStyle(color: Colors.white),
             decoration: InputDecoration(
-              hintText: 'Search products...',
+              hintText: 'Search products, brands, models...',
               hintStyle: const TextStyle(color: Colors.white60),
               prefixIcon: const Icon(Icons.search, color: kOrange),
               filled: true,
@@ -379,9 +448,8 @@ class _HomePageState extends State<HomePage> {
               ? const Center(child: Text('No products found'))
               : GridView.builder(
                   padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
-                  gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: crossAxisCount,
                     childAspectRatio: 0.68,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
@@ -426,9 +494,11 @@ class _HomePageState extends State<HomePage> {
               ),
               title: Text(
                 category,
-                style: const TextStyle(fontWeight: FontWeight.bold, color: kNavy),
+                style:
+                    const TextStyle(fontWeight: FontWeight.bold, color: kNavy),
               ),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: kNavy),
+              trailing:
+                  const Icon(Icons.arrow_forward_ios, size: 16, color: kNavy),
               onTap: () {
                 setState(() {
                   selectedCategory = category;
@@ -484,7 +554,7 @@ class _HomePageState extends State<HomePage> {
         ),
         const SizedBox(height: 8),
         const Text(
-          'Your trusted online shopping store. Browse quality electronics and accessories and order directly via WhatsApp.',
+          'Your trusted online shopping store. Pay securely via HesabPay or order directly via WhatsApp.',
           textAlign: TextAlign.center,
           style: TextStyle(color: Colors.black54, height: 1.4),
         ),
@@ -509,6 +579,12 @@ class _HomePageState extends State<HomePage> {
                   final uri = Uri.parse('tel:+93707065851');
                   await launchUrl(uri, mode: LaunchMode.externalApplication);
                 },
+              ),
+              const Divider(height: 1),
+              const ListTile(
+                leading: Icon(Icons.account_balance_wallet, color: kOrange),
+                title: Text('HesabPay Account'),
+                subtitle: Text('0707065851'),
               ),
               const Divider(height: 1),
               ListTile(
@@ -631,7 +707,8 @@ class ProductCard extends StatelessWidget {
                       onPressed: onAdd,
                       child: const Text(
                         'Add to Cart',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
@@ -661,15 +738,16 @@ class ProductPage extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: kNavy,
         foregroundColor: Colors.white,
-        title: const Text('Product Details'),
+        title: const Text('Product Specifications'),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: Container(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 800),
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              Container(
+                height: 240,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: Colors.white,
@@ -688,71 +766,129 @@ class ProductPage extends StatelessWidget {
                       const Icon(Icons.image, size: 100, color: kOrange),
                 ),
               ),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: kOrange.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: kOrange.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      product.category,
+                      style: const TextStyle(
+                        color: kOrange,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
-                  child: Text(
-                    product.category,
+                  Text(
+                    '${product.price} AFN',
                     style: const TextStyle(
-                      color: kOrange,
+                      fontSize: 24,
+                      color: kNavy,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                product.name,
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: kNavy,
                 ),
-                Text(
-                  '${product.price} AFN',
-                  style: const TextStyle(
-                    fontSize: 24,
-                    color: kNavy,
-                    fontWeight: FontWeight.bold,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                product.description,
+                style: const TextStyle(
+                  fontSize: 15,
+                  color: Colors.black87,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                'Technical Details & Specifications',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: kNavy,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Card(
+                color: Colors.white,
+                elevation: 1,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  children: product.specs.entries.map((entry) {
+                    final isLast = entry.key == product.specs.keys.last;
+                    return Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                flex: 2,
+                                child: Text(
+                                  entry.key,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black54,
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                flex: 3,
+                                child: Text(
+                                  entry.value,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: kNavy,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (!isLast) const Divider(height: 1),
+                      ],
+                    );
+                  }).toList(),
+                ),
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                height: 50,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(backgroundColor: kOrange),
+                  onPressed: () {
+                    onAdd();
+                    Navigator.pop(context);
+                  },
+                  icon: const Icon(Icons.shopping_cart),
+                  label: const Text(
+                    'Add to Shopping Cart',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              product.name,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: kNavy,
               ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              product.description,
-              style: const TextStyle(
-                fontSize: 15,
-                color: Colors.black87,
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: 22),
-            SizedBox(
-              height: 50,
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(backgroundColor: kOrange),
-                onPressed: () {
-                  onAdd();
-                  Navigator.pop(context);
-                },
-                icon: const Icon(Icons.shopping_cart),
-                label: const Text(
-                  'Add to Shopping Cart',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -795,134 +931,142 @@ class _CartPageState extends State<CartPage> {
         foregroundColor: Colors.white,
         title: const Text('Shopping Cart'),
       ),
-      body: widget.cart.isEmpty
-          ? const Center(
-              child: Text(
-                'Your shopping cart is empty',
-                style: TextStyle(fontSize: 16, color: Colors.black54),
-              ),
-            )
-          : Column(
-              children: [
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.all(10),
-                    children: widget.cart.entries.map((entry) {
-                      final product =
-                          products.firstWhere((p) => p.id == entry.key);
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 800),
+          child: widget.cart.isEmpty
+              ? const Center(
+                  child: Text(
+                    'Your shopping cart is empty',
+                    style: TextStyle(fontSize: 16, color: Colors.black54),
+                  ),
+                )
+              : Column(
+                  children: [
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.all(10),
+                        children: widget.cart.entries.map((entry) {
+                          final product =
+                              products.firstWhere((p) => p.id == entry.key);
 
-                      return Card(
-                        color: Colors.white,
-                        margin: const EdgeInsets.only(bottom: 10),
-                        child: ListTile(
-                          leading: Image.asset(
-                            product.imagePath,
-                            width: 48,
-                            height: 48,
-                            fit: BoxFit.contain,
-                          ),
-                          title: Text(
-                            product.name,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          subtitle: Text(
-                            '${product.price} AFN x ${entry.value} = ${product.price * entry.value} AFN',
-                            style: const TextStyle(color: kOrange),
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                onPressed: () {
-                                  setState(() {
-                                    widget.onUpdate(entry.key, entry.value - 1);
-                                  });
-                                },
-                                icon: const Icon(
-                                  Icons.remove_circle_outline,
-                                  color: kNavy,
-                                ),
+                          return Card(
+                            color: Colors.white,
+                            margin: const EdgeInsets.only(bottom: 10),
+                            child: ListTile(
+                              leading: Image.asset(
+                                product.imagePath,
+                                width: 48,
+                                height: 48,
+                                fit: BoxFit.contain,
                               ),
-                              Text(
-                                '${entry.value}',
+                              title: Text(
+                                product.name,
                                 style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                                    fontWeight: FontWeight.bold),
                               ),
-                              IconButton(
-                                onPressed: () {
-                                  setState(() {
-                                    widget.onUpdate(entry.key, entry.value + 1);
-                                  });
-                                },
-                                icon: const Icon(
-                                  Icons.add_circle,
-                                  color: kOrange,
-                                ),
+                              subtitle: Text(
+                                '${product.price} AFN x ${entry.value} = ${product.price * entry.value} AFN',
+                                style: const TextStyle(color: kOrange),
                               ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    boxShadow: [
-                      BoxShadow(color: Colors.black12, blurRadius: 8),
-                    ],
-                  ),
-                  child: SafeArea(
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Total ($totalItems items):',
-                              style: const TextStyle(
-                                fontSize: 16,
-                                color: Colors.black54,
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    onPressed: () {
+                                      setState(() {
+                                        widget.onUpdate(
+                                            entry.key, entry.value - 1);
+                                      });
+                                    },
+                                    icon: const Icon(
+                                      Icons.remove_circle_outline,
+                                      color: kNavy,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${entry.value}',
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    onPressed: () {
+                                      setState(() {
+                                        widget.onUpdate(
+                                            entry.key, entry.value + 1);
+                                      });
+                                    },
+                                    icon: const Icon(
+                                      Icons.add_circle,
+                                      color: kOrange,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            Text(
-                              '$total AFN',
-                              style: const TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                                color: kNavy,
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        boxShadow: [
+                          BoxShadow(color: Colors.black12, blurRadius: 8),
+                        ],
+                      ),
+                      child: SafeArea(
+                        child: Column(
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Total ($totalItems items):',
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    color: Colors.black54,
+                                  ),
+                                ),
+                                Text(
+                                  '$total AFN',
+                                  style: const TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.bold,
+                                    color: kNavy,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            SizedBox(
+                              width: double.infinity,
+                              height: 48,
+                              child: FilledButton(
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: kOrange,
+                                ),
+                                onPressed: widget.onCheckout,
+                                child: const Text(
+                                  'Proceed to Checkout',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 48,
-                          child: FilledButton(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: kOrange,
-                            ),
-                            onPressed: widget.onCheckout,
-                            child: const Text(
-                              'Proceed to Checkout',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
+        ),
+      ),
     );
   }
 }
@@ -949,6 +1093,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   final nameController = TextEditingController();
   final phoneController = TextEditingController();
   final addressController = TextEditingController();
+  String paymentMethod = 'HesabPay';
 
   @override
   void dispose() {
@@ -958,7 +1103,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
     super.dispose();
   }
 
-  Future<void> sendWhatsAppOrder() async {
+  Future<void> openHesabPayApp() async {
+    final hesabUri = Uri.parse('https://hesab.com');
+    await launchUrl(hesabUri, mode: LaunchMode.externalApplication);
+  }
+
+  Future<void> sendOrder() async {
     if (nameController.text.trim().isEmpty ||
         phoneController.text.trim().isEmpty ||
         addressController.text.trim().isEmpty) {
@@ -975,6 +1125,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
     buffer.writeln('Name: ${nameController.text.trim()}');
     buffer.writeln('Phone: ${phoneController.text.trim()}');
     buffer.writeln('Address: ${addressController.text.trim()}');
+    buffer.writeln('Payment Method: $paymentMethod');
     buffer.writeln('-------------------------');
     buffer.writeln('*Ordered Items:*');
 
@@ -984,7 +1135,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
     });
 
     buffer.writeln('-------------------------');
-    buffer.writeln('*Total Amount: ${widget.total} AFN*');
+    buffer.writeln('*Total Payable: ${widget.total} AFN*');
+    if (paymentMethod == 'HesabPay') {
+      buffer.writeln(
+          '(Customer selected HesabPay transfer to 0707065851 - Screenshot attached)');
+    }
 
     final message = Uri.encodeComponent(buffer.toString());
     final whatsappUrl = Uri.parse('https://wa.me/93707065851?text=$message');
@@ -1000,7 +1155,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Could not open WhatsApp. Please ensure WhatsApp is installed.'),
+            content: Text(
+                'Could not open WhatsApp. Please ensure WhatsApp is installed.'),
           ),
         );
       }
@@ -1013,77 +1169,186 @@ class _CheckoutPageState extends State<CheckoutPage> {
       appBar: AppBar(
         backgroundColor: kNavy,
         foregroundColor: Colors.white,
-        title: const Text('Checkout Details'),
+        title: const Text('Checkout & Payment'),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          TextField(
-            controller: nameController,
-            decoration: const InputDecoration(
-              labelText: 'Full Name',
-              prefixIcon: Icon(Icons.person, color: kNavy),
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 15),
-          TextField(
-            controller: phoneController,
-            keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(
-              labelText: 'Phone Number',
-              prefixIcon: Icon(Icons.phone, color: kNavy),
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 15),
-          TextField(
-            controller: addressController,
-            maxLines: 2,
-            decoration: const InputDecoration(
-              labelText: 'Delivery Address',
-              prefixIcon: Icon(Icons.location_on, color: kNavy),
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 22),
-          Card(
-            color: Colors.white,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  Text(
-                    'Total Items: ${widget.itemCount}',
-                    style: const TextStyle(fontSize: 15),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Total Payable: ${widget.total} AFN',
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: kNavy,
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 800),
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              TextField(
+                controller: nameController,
+                decoration: const InputDecoration(
+                  labelText: 'Full Name',
+                  prefixIcon: Icon(Icons.person, color: kNavy),
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 15),
+              TextField(
+                controller: phoneController,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(
+                  labelText: 'Phone Number',
+                  prefixIcon: Icon(Icons.phone, color: kNavy),
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 15),
+              TextField(
+                controller: addressController,
+                maxLines: 2,
+                decoration: const InputDecoration(
+                  labelText: 'Delivery Address',
+                  prefixIcon: Icon(Icons.location_on, color: kNavy),
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                'Select Payment Method',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  color: kNavy,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Card(
+                color: Colors.white,
+                child: Column(
+                  children: [
+                    RadioListTile<String>(
+                      activeColor: kOrange,
+                      value: 'HesabPay',
+                      groupValue: paymentMethod,
+                      onChanged: (val) => setState(() => paymentMethod = val!),
+                      title: const Text(
+                        'Pay with HesabPay (Card / Wallet)',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: const Text(
+                        'Transfer via HesabPay & send receipt on WhatsApp',
+                      ),
                     ),
+                    if (paymentMethod == 'HesabPay')
+                      Container(
+                        margin: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: kOrange.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: kOrange),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'HesabPay Account Number:',
+                              style: TextStyle(
+                                  fontSize: 12, color: Colors.black54),
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  '0707065851',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: kNavy,
+                                  ),
+                                ),
+                                TextButton.icon(
+                                  onPressed: () {
+                                    Clipboard.setData(
+                                      const ClipboardData(text: '0707065851'),
+                                    );
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                            'HesabPay number copied: 0707065851'),
+                                      ),
+                                    );
+                                  },
+                                  icon: const Icon(Icons.copy, size: 18),
+                                  label: const Text('Copy'),
+                                ),
+                              ],
+                            ),
+                            const Text(
+                              'Account Name: Abdul Waris Rahimy',
+                              style: TextStyle(
+                                  fontSize: 13, fontWeight: FontWeight.w600),
+                            ),
+                            const SizedBox(height: 8),
+                            SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton.icon(
+                                onPressed: openHesabPayApp,
+                                icon: const Icon(Icons.open_in_new, size: 18),
+                                label: const Text('Open HesabPay'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    const Divider(height: 1),
+                    RadioListTile<String>(
+                      activeColor: kOrange,
+                      value: 'Cash on Delivery',
+                      groupValue: paymentMethod,
+                      onChanged: (val) => setState(() => paymentMethod = val!),
+                      title: const Text(
+                        'Cash on Delivery',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: const Text('Pay in cash when order arrives'),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              Card(
+                color: Colors.white,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      Text(
+                        'Total Items: ${widget.itemCount}',
+                        style: const TextStyle(fontSize: 15),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Total Payable: ${widget.total} AFN',
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: kNavy,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: 20),
-          SizedBox(
-            height: 50,
-            child: FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: Colors.green),
-              onPressed: sendWhatsAppOrder,
-              icon: const Icon(Icons.send),
-              label: const Text(
-                'Order via WhatsApp',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              const SizedBox(height: 20),
+              SizedBox(
+                height: 50,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(backgroundColor: Colors.green),
+                  onPressed: sendOrder,
+                  icon: const Icon(Icons.send),
+                  label: const Text(
+                    'Confirm & Send via WhatsApp',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
