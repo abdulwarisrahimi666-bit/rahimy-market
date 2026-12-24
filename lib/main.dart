@@ -367,9 +367,9 @@ class _HomePageState extends State<HomePage> {
                 subtitle: const Text('0707065851'),
                 onTap: () async {
                   final uri = Uri.parse('tel:+93707065851');
-                  if (await canLaunchUrl(uri)) {
-                    await launchUrl(uri);
-                  }
+                  try {
+                    await launchUrl(uri, mode: LaunchMode.externalApplication);
+                  } catch (_) {}
                 },
               ),
               const Divider(height: 1),
@@ -379,9 +379,9 @@ class _HomePageState extends State<HomePage> {
                 subtitle: const Text('abdulwarisrahimi666@gmail.com'),
                 onTap: () async {
                   final uri = Uri.parse('mailto:abdulwarisrahimi666@gmail.com');
-                  if (await canLaunchUrl(uri)) {
-                    await launchUrl(uri);
-                  }
+                  try {
+                    await launchUrl(uri, mode: LaunchMode.externalApplication);
+                  } catch (_) {}
                 },
               ),
             ],
@@ -678,19 +678,26 @@ class _CheckoutPageState extends State<CheckoutPage> {
     buffer.writeln('💰 *ټوله بیه: ${widget.total} AFN*');
 
     final msg = Uri.encodeComponent(buffer.toString());
-    final url = Uri.parse('https://wa.me/93707065851?text=$msg');
+    final waUrl = Uri.parse('https://wa.me/93707065851?text=$msg');
 
-    if (await canLaunchUrl(url)) {
-      await launchUrl(url, mode: LaunchMode.externalApplication);
-      if (mounted) {
+    try {
+      final launched = await launchUrl(
+        waUrl,
+        mode: LaunchMode.externalApplication,
+      );
+      if (launched && mounted) {
         Navigator.of(context).pop();
         Navigator.of(context).pop();
         widget.onComplete();
-      }
-    } else {
-      if (mounted) {
+      } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('واټساپ خلاص نشو')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('واټساپ یا براوزر ونه موندل شو')),
         );
       }
     }
